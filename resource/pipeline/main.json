@@ -1,15 +1,26 @@
 {
   "弹窗守卫": {
     "next": [
-      "答题弹窗_先选择",
+      "同学提醒_关闭",
+      "答题弹窗_跳过",
       "课程提醒_关闭",
       "存储提示_白色_取消",
       "存储提示_深色_知道了",
+      "启动广告_跳过",
+      "模拟器桌面_打开知到",
+      "对话页面_进入学习",
+      "我的页面_进入学习",
+      "学习页面_进入军事理论",
+      "课程页面_继续播放",
+      "课程列表_播放中等待",
+      "课程列表_点击下一节",
+      "课程列表_全勾翻页",
+      "课程列表_章节展开",
       "守卫空转"
     ],
     "rate_limit": 200
   },
-  "答题弹窗_先选择": {
+  "答题弹窗_跳过": {
     "recognition": "TemplateMatch",
     "template": [
       "popup_quiz_judgement_title.png",
@@ -29,25 +40,10 @@
     ],
     "action": "Click",
     "target": [
-      160,
-      315
-    ],
-    "post_delay": 700,
-    "next": [
-      "答题弹窗_点击跳过"
-    ],
-    "on_error": [
-      "弹窗守卫"
-    ]
-  },
-  "答题弹窗_点击跳过": {
-    "recognition": "DirectHit",
-    "action": "Click",
-    "target": [
       640,
       177
     ],
-    "post_delay": 600,
+    "post_delay": 900,
     "next": [
       "弹窗守卫"
     ],
@@ -57,13 +53,13 @@
   },
   "课程提醒_关闭": {
     "recognition": "TemplateMatch",
-    "template": "popup_course_reminder_title.png",
-    "threshold": 0.72,
+    "template": "guard_course_reminder.png",
+    "threshold": 0.86,
     "roi": [
-      240,
-      360,
       260,
-      180
+      370,
+      220,
+      130
     ],
     "action": "Click",
     "target": [
@@ -134,5 +130,337 @@
     "on_error": [
       "弹窗守卫"
     ]
+  },
+  "同学提醒_关闭": {
+    "recognition": "TemplateMatch",
+    "template": "guard_student_reminder.png",
+    "threshold": 0.88,
+    "roi": [
+      60,
+      -530,
+      320,
+      300
+    ],
+    "action": "Click",
+    "next": [
+      "弹窗守卫"
+    ],
+    "on_error": [
+      "弹窗守卫"
+    ],
+    "post_delay": 900,
+    "target": [
+      690,
+      852
+    ]
+  },
+  "启动广告_跳过": {
+    "recognition": "TemplateMatch",
+    "template": "guard_splash_skip.png",
+    "threshold": 0.88,
+    "roi": [
+      540,
+      25,
+      165,
+      90
+    ],
+    "action": "Click",
+    "next": [
+      "弹窗守卫"
+    ],
+    "on_error": [
+      "弹窗守卫"
+    ],
+    "post_delay": 1200,
+    "target": true
+  },
+  "模拟器桌面_打开知到": {
+    "recognition": "TemplateMatch",
+    "template": "guard_zhidao_icon.png",
+    "threshold": 0.92,
+    "roi": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "action": "Click",
+    "next": [
+      "弹窗守卫"
+    ],
+    "on_error": [
+      "弹窗守卫"
+    ],
+    "post_delay": 1800,
+    "target": true
+  },
+  "我的页面_匹配": {
+    "recognition": "TemplateMatch",
+    "template": "guard_my_downloads.png",
+    "threshold": 0.87,
+    "roi": [
+      20,
+      370,
+      230,
+      170
+    ]
+  },
+  "学习入口_匹配": {
+    "recognition": "TemplateMatch",
+    "template": "guard_study_tab.png",
+    "threshold": 0.9,
+    "roi": [
+      55,
+      -118,
+      130,
+      118
+    ]
+  },
+  "我的页面_进入学习": {
+    "recognition": "And",
+    "all_of": [
+      "我的页面_匹配",
+      "学习入口_匹配"
+    ],
+    "box_index": 1,
+    "action": "Click",
+    "next": [
+      "弹窗守卫"
+    ],
+    "on_error": [
+      "弹窗守卫"
+    ],
+    "post_delay": 1200,
+    "target": true
+  },
+  "学习页面_进入军事理论": {
+    "recognition": "TemplateMatch",
+    "template": "guard_military_course.png",
+    "threshold": 0.88,
+    "roi": [
+      15,
+      420,
+      300,
+      320
+    ],
+    "action": "Click",
+    "next": [
+      "弹窗守卫"
+    ],
+    "on_error": [
+      "弹窗守卫"
+    ],
+    "post_delay": 1600,
+    "target": true
+  },
+  "课程页面_继续播放": {
+    "recognition": "TemplateMatch",
+    "template": "guard_resume_play.png",
+    "threshold": 0.88,
+    "roi": [
+      250,
+      160,
+      240,
+      180
+    ],
+    "action": "Click",
+    "next": [
+      "弹窗守卫"
+    ],
+    "on_error": [
+      "弹窗守卫"
+    ],
+    "post_delay": 1500,
+    "target": true
+  },
+  "课程页_匹配": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "guard_course_tabs.png",
+      "guard_course_tabs_alt.png"
+    ],
+    "threshold": [
+      0.85,
+      0.85
+    ],
+    "roi": [
+      0,
+      400,
+      150,
+      120
+    ]
+  },
+  "播放键_匹配": {
+    "recognition": "TemplateMatch",
+    "template": "guard_lesson_play.png",
+    "threshold": 0.85,
+    "roi": [
+      625,
+      490,
+      90,
+      685
+    ]
+  },
+  "勾选_匹配": {
+    "recognition": "TemplateMatch",
+    "template": "guard_lesson_check.png",
+    "threshold": 0.85,
+    "roi": [
+      625,
+      490,
+      90,
+      685
+    ]
+  },
+  "播放中_匹配": {
+    "recognition": "TemplateMatch",
+    "template": "guard_lesson_playing.png",
+    "threshold": 0.82,
+    "roi": [
+      625,
+      490,
+      90,
+      685
+    ]
+  },
+  "课程列表_播放中等待": {
+    "recognition": "And",
+    "all_of": [
+      "课程页_匹配",
+      "播放中_匹配"
+    ],
+    "action": "DoNothing",
+    "next": [
+      "弹窗守卫"
+    ],
+    "on_error": [
+      "弹窗守卫"
+    ],
+    "post_delay": 2000
+  },
+  "课程列表_点击下一节": {
+    "recognition": "And",
+    "all_of": [
+      "课程页_匹配",
+      "播放键_匹配"
+    ],
+    "action": "Custom",
+    "next": [
+      "弹窗守卫"
+    ],
+    "on_error": [
+      "弹窗守卫"
+    ],
+    "post_delay": 1500,
+    "custom_action": "FindNextLesson",
+    "custom_action_param": {
+      "max_swipes": 6,
+      "swipe_duration": 400,
+      "settle_ms": 650,
+      "play_node": "播放键_匹配",
+      "playing_node": "播放中_匹配",
+      "check_node": "勾选_匹配",
+      "course_node": "课程页_匹配",
+      "return_node": "弹窗守卫",
+      "end_node": "课程查找结束",
+      "interrupt_nodes": [
+        "同学提醒_关闭",
+        "答题弹窗_跳过",
+        "课程提醒_关闭",
+        "存储提示_白色_取消",
+        "存储提示_深色_知道了"
+      ],
+      "chapter_node": "章节折叠箭头_匹配"
+    }
+  },
+  "课程列表_全勾翻页": {
+    "recognition": "And",
+    "all_of": [
+      "课程页_匹配",
+      "勾选_匹配"
+    ],
+    "action": "Custom",
+    "next": [
+      "弹窗守卫"
+    ],
+    "on_error": [
+      "弹窗守卫"
+    ],
+    "post_delay": 900,
+    "custom_action": "FindNextLesson",
+    "custom_action_param": {
+      "max_swipes": 6,
+      "swipe_duration": 400,
+      "settle_ms": 650,
+      "play_node": "播放键_匹配",
+      "playing_node": "播放中_匹配",
+      "check_node": "勾选_匹配",
+      "course_node": "课程页_匹配",
+      "return_node": "弹窗守卫",
+      "end_node": "课程查找结束",
+      "interrupt_nodes": [
+        "同学提醒_关闭",
+        "答题弹窗_跳过",
+        "课程提醒_关闭",
+        "存储提示_白色_取消",
+        "存储提示_深色_知道了"
+      ],
+      "chapter_node": "章节折叠箭头_匹配"
+    }
+  },
+  "课程查找结束": {
+    "recognition": "DirectHit",
+    "action": "DoNothing"
+  },
+  "章节折叠箭头_匹配": {
+    "recognition": "TemplateMatch",
+    "template": "guard_chapter_collapsed.png",
+    "threshold": 0.78,
+    "roi": [
+      0,
+      450,
+      90,
+      820
+    ]
+  },
+  "课程列表_章节展开": {
+    "recognition": "TemplateMatch",
+    "template": "guard_chapter_collapsed.png",
+    "threshold": 0.78,
+    "roi": [
+      0,
+      450,
+      90,
+      820
+    ],
+    "action": "Click",
+    "target": true,
+    "next": [
+      "弹窗守卫"
+    ],
+    "on_error": [
+      "弹窗守卫"
+    ],
+    "post_delay": 600
+  },
+  "对话页面_进入学习": {
+    "recognition": "TemplateMatch",
+    "template": "guard_study_tab.png",
+    "threshold": 0.9,
+    "roi": [
+      55,
+      -118,
+      130,
+      118
+    ],
+    "action": "Click",
+    "target": true,
+    "next": [
+      "弹窗守卫"
+    ],
+    "on_error": [
+      "弹窗守卫"
+    ],
+    "post_delay": 1200
   }
 }
