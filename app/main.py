@@ -59,11 +59,26 @@ _SINGLE_INSTANCE_HANDLE = None
 def configure_display() -> None:
     if os.name != "nt":
         return
+    shell32 = ctypes.WinDLL("shell32", use_last_error=True)
+    shell32.SetCurrentProcessExplicitAppUserModelID.argtypes = [wintypes.LPCWSTR]
+    shell32.SetCurrentProcessExplicitAppUserModelID.restype = ctypes.c_long
+    shell32.SetCurrentProcessExplicitAppUserModelID("bdwencf.MaaAutomation.Desktop")
     user32 = ctypes.WinDLL("user32", use_last_error=True)
     if hasattr(user32, "SetProcessDpiAwarenessContext"):
         user32.SetProcessDpiAwarenessContext.argtypes = [ctypes.c_void_p]
         user32.SetProcessDpiAwarenessContext.restype = wintypes.BOOL
         user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+
+
+def configure_application_icon(root: Tk) -> None:
+    bundle_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
+    assets = bundle_dir / "assets"
+    with Image.open(assets / "app.png") as image:
+        root._application_icon = ImageTk.PhotoImage(image.convert("RGBA"), master=root)
+    root.iconphoto(True, root._application_icon)
+    if os.name == "nt":
+        root.iconbitmap(default=str(assets / "app.ico"))
+        root.iconbitmap(str(assets / "app.ico"))
 
 
 def application_dir() -> Path:
@@ -406,7 +421,7 @@ class AutomationWindow:
         Label(device, text="01  设备连接", bg="white", fg="#243653", font=("Microsoft YaHei UI", 11, "bold")).pack(anchor="w", pady=(0, 12))
         selector = Frame(device, bg="white")
         selector.pack(fill=X, pady=(0, 7))
-        self.address_combo = ttk.Combobox(selector, textvariable=self.address_var, width=24, state="readonly")
+        self.address_combo = ttk.Combobox(selector, textvariable=self.address_var, width=24, state="normal")
         self.address_combo.pack(side=LEFT, fill=X, expand=True)
         self._help(selector, "自动发现已启动的模拟器。多个实例时在下拉列表选择目标，然后连接。").pack(side=LEFT, padx=(6, 0))
         self.detect_button = self._action(device, "重新扫描", self.detect_ports, "重新查找本机已打开的模拟器；单个实例会自动连接。")
@@ -418,23 +433,23 @@ class AutomationWindow:
         task_card = Frame(sidebar, bg="white", padx=16, pady=14)
         task_card.grid(row=1, column=0, sticky="nsew", pady=(0, 12))
         task_card.columnconfigure(0, weight=1)
-        task_card.rowconfigure(2, weight=1)
+        task_card.rowconfigure(1, weight=1)
         Label(task_card, text="02  任务列表", bg="white", fg="#243653", font=("Microsoft YaHei UI", 11, "bold")).grid(row=0, column=0, sticky="w")
-        Label(task_card, text="勾选任务，按列表顺序执行", bg="white", fg="#8b97ac", font=("Microsoft YaHei UI", 9)).grid(row=1, column=0, sticky="w", pady=(3, 10))
         task_area = Frame(task_card, bg="white")
-        task_area.grid(row=2, column=0, sticky="nsew")
+        task_area.grid(row=1, column=0, sticky="nsew", pady=(8, 0))
         self.task_canvas = Canvas(task_area, bg="white", highlightthickness=0, width=250, height=60)
         scroll = ttk.Scrollbar(task_area, orient=VERTICAL, command=self.task_canvas.yview)
         scroll.pack(side="right", fill="y")
         self.task_canvas.pack(side=LEFT, fill=BOTH, expand=True)
         self.task_canvas.configure(yscrollcommand=scroll.set)
+        self.task_canvas.bind("<MouseWheel>", self._scroll_tasks)
         self.task_list = Frame(self.task_canvas, bg="white")
         self.task_list_item = self.task_canvas.create_window((0, 0), window=self.task_list, anchor="nw")
         self.task_list.bind("<Configure>", lambda _event: self.task_canvas.configure(scrollregion=self.task_canvas.bbox("all")))
         self.task_canvas.bind("<Configure>", lambda event: self.task_canvas.itemconfigure(self.task_list_item, width=event.width))
         self._render_tasks()
         task_actions = Frame(task_card, bg="white")
-        task_actions.grid(row=3, column=0, sticky="ew", pady=(8, 0))
+        task_actions.grid(row=2, column=0, sticky="ew", pady=(8, 0))
         for label, command, help_text in (
             ("全选", lambda: self._set_all_tasks(True), "勾选全部任务。"),
             ("清空", lambda: self._set_all_tasks(False), "取消全部勾选。"),
@@ -444,7 +459,7 @@ class AutomationWindow:
             ttk.Button(row, text=label, command=command, width=5).pack(side=LEFT)
             self._help(row, help_text).pack(side=LEFT, padx=2)
         refresh_bar = Frame(task_card, bg="white")
-        refresh_bar.grid(row=4, column=0, sticky="ew")
+        refresh_bar.grid(row=3, column=0, sticky="ew")
         self.refresh_tasks_button = self._action(refresh_bar, "刷新任务列表", self.refresh_tasks, "修改 JSON 后点击这里重新读取任务名称和入口。")
 
         action_card = Frame(sidebar, bg="white", padx=16, pady=10)
@@ -520,6 +535,21 @@ class AutomationWindow:
             self._help(row, str(task.get("description") or "执行此任务配置的 Pipeline 入口。")).pack(side="right")
         if not self.tasks:
             Label(self.task_list, text="未发现任务，请检查配置后刷新", bg="white", fg="#8b97ac", wraplength=245).pack()
+
+        self._bind_task_scroll(self.task_list)
+
+    def _bind_task_scroll(self, widget) -> None:
+        widget.bind("<MouseWheel>", self._scroll_tasks)
+        for child in widget.winfo_children():
+            self._bind_task_scroll(child)
+
+    def _scroll_tasks(self, event):
+        first, last = self.task_canvas.yview()
+        if event.delta and last - first < 1:
+            steps = max(1, abs(event.delta) // 120)
+            direction = -1 if event.delta > 0 else 1
+            self.task_canvas.yview_scroll(direction * steps, "units")
+        return "break"
 
     def refresh_tasks(self) -> None:
         if self.state not in {STATE_DISCONNECTED, STATE_CONNECTED, STATE_READY}:
@@ -795,14 +825,14 @@ class AutomationWindow:
         previous_state = self.state
         previous_status = self.status_var.get()
         self.detect_button.configure(state=DISABLED)
-        self.status_var.set("正在自动检测 MuMu ADB 端口...")
-        self._log("开始自动检测 MuMu ADB 端口...")
+        self.status_var.set("正在自动检测 MuMu / 雷电 ADB 端口...")
+        self._log("开始自动检测 MuMu / 雷电 ADB 端口...")
         adb_path = Path("auto")
 
         def worker() -> None:
             try:
-                resolved_adb_path = MaaRuntime.find_adb_path(adb_path)
-                addresses = MaaRuntime.discover_mumu_addresses(resolved_adb_path)
+                resolved_adb_path = MaaRuntime.find_adb_path(Path(self.settings.get("adb_path") or "auto"))
+                addresses = MaaRuntime.discover_emulator_addresses(resolved_adb_path)
             except Exception as exc:
                 self._post(lambda e=exc: self._detect_ports_failed(e, previous_state, previous_status),
                 )
@@ -822,8 +852,8 @@ class AutomationWindow:
         self._apply_state(previous_state, previous_status)
         self.address_combo.configure(values=addresses)
         if not addresses:
-            self._log("未检测到正在运行的 MuMu ADB 端口")
-            self.status_var.set("未检测到 MuMu ADB 端口")
+            self._log("未检测到正在运行的 MuMu / 雷电 ADB 端口")
+            self.status_var.set("未检测到 MuMu / 雷电 ADB 端口")
             return
 
         current = self.address_var.get().strip()
@@ -835,9 +865,9 @@ class AutomationWindow:
             self.status_var.set(f"已检测到：{addresses[0]}")
             self.root.after(150, self.connect)
         else:
-            self._log("检测到多个 MuMu 实例：" + ", ".join(addresses))
+            self._log("检测到多个模拟器实例：" + ", ".join(addresses))
             self._log("请在“设备地址”下拉框中选择要控制的实例")
-            self.status_var.set(f"检测到 {len(addresses)} 个 MuMu 实例，请选择设备地址")
+            self.status_var.set(f"检测到 {len(addresses)} 个模拟器实例，请选择设备地址")
 
     def _detect_ports_failed(
         self, exc: Exception, previous_state: str, previous_status: str
@@ -867,25 +897,22 @@ class AutomationWindow:
         )
 
     def _connect(self, requested: str, ai_settings: AISettings) -> MaaRuntime:
-        adb_path = MaaRuntime.find_adb_path(Path("auto"))
-
-        # Always refresh MuMu ports before connecting. This keeps an old port in
-        # settings.json from silently pointing at a stopped/recreated instance.
-        detected = MaaRuntime.discover_mumu_addresses(adb_path)
-        if len(detected) == 1:
+        adb_path = MaaRuntime.find_adb_path(Path(self.settings.get("adb_path") or "auto"))
+        requested = requested.strip()
+        automatic = requested.lower() in {"", "auto", "automatic", "自动", "自动检测"}
+        detected = MaaRuntime.discover_emulator_addresses(adb_path)
+        if not automatic:
+            # A user-selected address always wins over auto-detected devices.
+            address = requested
+        elif len(detected) == 1:
             address = detected[0]
         elif len(detected) > 1:
-            if requested in detected:
-                address = requested
-            else:
-                raise RuntimeErrorMessage(
-                    "检测到多个 MuMu 实例：" + ", ".join(detected) +
-                    "。请在设备地址下拉框中选择要控制的实例。"
-                )
+            raise RuntimeErrorMessage(
+                "检测到多个模拟器实例：" + ", ".join(detected) +
+                "。请在设备地址下拉框中选择要控制的实例。"
+            )
         else:
-            # Fall back to the manually configured address so non-MuMu / custom
-            # setups still keep working. `auto` will fail with a clear message.
-            address = requested
+            raise RuntimeErrorMessage("未检测到 MuMu 或雷电设备。请启动模拟器并开启 ADB 本地连接后重新扫描。")
 
         runtime = MaaRuntime(
             self.app_dir,
@@ -1167,7 +1194,7 @@ def run_probe(app_dir: Path, settings: dict) -> int:
     """Connect, validate/load resources, capture one frame, and write a JSON result file."""
     runtime = MaaRuntime(
         app_dir,
-        Path("auto"),
+        Path(settings.get("adb_path") or "auto"),
         settings.get("address", "auto"),
         app_dir / "resource",
         AISettings.from_mapping(settings.get("ai", {})),
@@ -1256,6 +1283,7 @@ def main() -> int:
 
         configure_display()
         root = Tk()
+        configure_application_icon(root)
         AutomationWindow(root, app_dir, settings)
         root.mainloop()
         return 0

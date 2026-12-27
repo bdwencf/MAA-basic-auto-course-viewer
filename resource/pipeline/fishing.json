@@ -1,0 +1,846 @@
+{
+  "Fishing_HomeTitle": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/home_title.png",
+    "roi": [
+      85,
+      38,
+      230,
+      65
+    ],
+    "threshold": 0.85,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_HomeStart": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/home_start.png",
+    "roi": [
+      975,
+      490,
+      195,
+      155
+    ],
+    "threshold": 0.85,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_Home": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_HomeTitle",
+      "Fishing_HomeStart"
+    ],
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_AvailableIcon": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/bait_available.png",
+    "roi": [
+      60,
+      128,
+      110,
+      105
+    ],
+    "threshold": 0.82,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_ClaimedIcon": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "fishing/bait_claimed.png",
+      "fishing/bait_claimed_live.png"
+    ],
+    "roi": [
+      55,
+      125,
+      120,
+      100
+    ],
+    "threshold": [
+      0.83,
+      0.83
+    ],
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_CycleIcon": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/spot_cycle.png",
+    "roi": [
+      1145,
+      370,
+      75,
+      75
+    ],
+    "threshold": 0.83,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_SelectorTab": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/selector_tab.png",
+    "roi": [
+      165,
+      60,
+      190,
+      55
+    ],
+    "threshold": 0.86,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_SelectorOtherTab": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/selector_tab_other.png",
+    "roi": [
+      405,
+      60,
+      180,
+      55
+    ],
+    "threshold": 0.86,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_Selector": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_SelectorTab",
+      "Fishing_SelectorOtherTab"
+    ],
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_RightArrow": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/arrow_right.png",
+    "roi": [
+      1180,
+      310,
+      75,
+      95
+    ],
+    "threshold": 0.84,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_LeftArrow": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/arrow_left.png",
+    "roi": [
+      30,
+      310,
+      70,
+      95
+    ],
+    "threshold": 0.84,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_Unlocked": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/fish_icon.png",
+    "roi": [
+      195,
+      168,
+      865,
+      50
+    ],
+    "threshold": 0.82,
+    "method": 5,
+    "action": "DoNothing",
+    "order_by": "Horizontal",
+    "index": 0,
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_RightmostUnlocked": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/fish_icon.png",
+    "roi": [
+      195,
+      168,
+      865,
+      50
+    ],
+    "threshold": 0.82,
+    "method": 5,
+    "action": "DoNothing",
+    "order_by": "Horizontal",
+    "index": -1,
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_Locked": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/locked.png",
+    "roi": [
+      150,
+      420,
+      980,
+      70
+    ],
+    "threshold": 0.82,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_CardsVisible": {
+    "recognition": "Or",
+    "any_of": [
+      "Fishing_Unlocked",
+      "Fishing_Locked"
+    ],
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_Prepare": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "next": [
+      "Fishing_BaitClaimed",
+      "Fishing_ClaimBait",
+      "Fishing_Fight",
+      "Fishing_Hook",
+      "Fishing_Combo",
+      "Fishing_Result",
+      "Fishing_UseBait",
+      "Fishing_CheckEmpty",
+      "Fishing_Cast"
+    ],
+    "timeout": 15000,
+    "rate_limit": 70,
+    "pre_delay": 0,
+    "post_delay": 150
+  },
+  "Fishing_BaitClaimed": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_Home",
+      "Fishing_ClaimedIcon"
+    ],
+    "action": "DoNothing",
+    "next": [
+      "Fishing_OpenSelector"
+    ],
+    "timeout": 10000,
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250
+  },
+  "Fishing_ClaimBait": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_Home",
+      "Fishing_AvailableIcon"
+    ],
+    "action": "Click",
+    "box_index": 1,
+    "next": [
+      "Fishing_BaitClaimed",
+      "Fishing_ClaimBait"
+    ],
+    "max_hit": 5,
+    "post_delay": 1000,
+    "timeout": 12000,
+    "target": [
+      114,
+      172,
+      10,
+      12
+    ],
+    "pre_delay": 0,
+    "rate_limit": 250
+  },
+  "Fishing_OpenSelector": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_Home",
+      "Fishing_CycleIcon"
+    ],
+    "action": "Click",
+    "box_index": 1,
+    "next": [
+      "Fishing_ScanRight",
+      "Fishing_LastPageCandidate"
+    ],
+    "post_delay": 1000,
+    "timeout": 12000,
+    "target": true,
+    "pre_delay": 0,
+    "rate_limit": 250
+  },
+  "Fishing_ScanRight": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_Selector",
+      "Fishing_RightArrow"
+    ],
+    "action": "Swipe",
+    "box_index": 1,
+    "next": [
+      "Fishing_ScanRight",
+      "Fishing_LastPageCandidate"
+    ],
+    "max_hit": 20,
+    "post_delay": 1000,
+    "timeout": 10000,
+    "begin": [
+      1010,
+      360,
+      8,
+      8
+    ],
+    "end": [
+      280,
+      360,
+      8,
+      8
+    ],
+    "duration": 450,
+    "pre_delay": 0,
+    "rate_limit": 250
+  },
+  "Fishing_LastPageCandidate": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/arrow_right.png",
+    "roi": [
+      1180,
+      310,
+      75,
+      95
+    ],
+    "threshold": 0.84,
+    "method": 5,
+    "action": "DoNothing",
+    "inverse": true,
+    "post_delay": 450,
+    "next": [
+      "Fishing_ScanRight",
+      "Fishing_LastPageConfirmed"
+    ],
+    "timeout": 10000,
+    "pre_delay": 0,
+    "rate_limit": 250
+  },
+  "Fishing_LastPageConfirmed": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/arrow_right.png",
+    "roi": [
+      1180,
+      310,
+      75,
+      95
+    ],
+    "threshold": 0.84,
+    "method": 5,
+    "action": "DoNothing",
+    "inverse": true,
+    "next": [
+      "Fishing_PageReady"
+    ],
+    "timeout": 10000,
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250
+  },
+  "Fishing_PageReady": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_Selector",
+      "Fishing_CardsVisible"
+    ],
+    "action": "DoNothing",
+    "next": [
+      "Fishing_SelectLastUnlocked",
+      "Fishing_SearchLeft"
+    ],
+    "timeout": 10000,
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250
+  },
+  "Fishing_SelectLastUnlocked": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_Selector",
+      "Fishing_RightmostUnlocked"
+    ],
+    "action": "Click",
+    "box_index": 1,
+    "next": [
+      "Fishing_Start"
+    ],
+    "post_delay": 1000,
+    "timeout": 12000,
+    "target": true,
+    "target_offset": [
+      45,
+      200,
+      0,
+      0
+    ],
+    "pre_delay": 0,
+    "rate_limit": 250
+  },
+  "Fishing_SearchLeft": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_Selector",
+      "Fishing_LeftArrow"
+    ],
+    "action": "Swipe",
+    "box_index": 1,
+    "next": [
+      "Fishing_SelectLastUnlocked",
+      "Fishing_SearchLeft"
+    ],
+    "max_hit": 20,
+    "post_delay": 1000,
+    "timeout": 10000,
+    "begin": [
+      280,
+      360,
+      8,
+      8
+    ],
+    "end": [
+      1010,
+      360,
+      8,
+      8
+    ],
+    "duration": 450,
+    "pre_delay": 0,
+    "rate_limit": 250
+  },
+  "Fishing_BaitTop": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/bait_top.png",
+    "roi": [
+      360,
+      65,
+      194,
+      66
+    ],
+    "threshold": 0.86,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_BaitBottom": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/bait_bottom.png",
+    "roi": [
+      710,
+      582,
+      205,
+      70
+    ],
+    "threshold": 0.86,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_BaitPanel": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_BaitTop",
+      "Fishing_BaitBottom"
+    ],
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_UseButton": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/bait_use.png",
+    "roi": [
+      705,
+      118,
+      163,
+      481
+    ],
+    "threshold": 0.79,
+    "method": 5,
+    "action": "DoNothing",
+    "order_by": "Vertical",
+    "index": 0,
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_UseBait": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_BaitPanel",
+      "Fishing_UseButton"
+    ],
+    "action": "Click",
+    "box_index": 1,
+    "target": true,
+    "post_delay": 550,
+    "next": [
+      "Fishing_Hook",
+      "Fishing_Fight",
+      "Fishing_Cast",
+      "Fishing_Start"
+    ],
+    "pre_delay": 0,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_CheckEmpty": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_BaitTop",
+      "Fishing_BaitBottom"
+    ],
+    "action": "DoNothing",
+    "post_delay": 500,
+    "next": [
+      "Fishing_UseBait",
+      "Fishing_OutOfBait",
+      "Fishing_Cast",
+      "Fishing_Hook",
+      "Fishing_Fight"
+    ],
+    "pre_delay": 0,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_OutOfBait": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_BaitTop",
+      "Fishing_BaitBottom"
+    ],
+    "action": "DoNothing",
+    "next": [
+      "Fishing_Done"
+    ],
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_Start": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_HomeTitle",
+      "Fishing_HomeStart"
+    ],
+    "action": "Click",
+    "box_index": 1,
+    "target": [
+      1072,
+      556,
+      10,
+      10
+    ],
+    "next": [
+      "Fishing_UseBait",
+      "Fishing_CheckEmpty",
+      "Fishing_Cast"
+    ],
+    "post_delay": 500,
+    "pre_delay": 0,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_CastText": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/cast.png",
+    "roi": [
+      970,
+      555,
+      220,
+      120
+    ],
+    "threshold": 0.79,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_CastLit": {
+    "recognition": "ColorMatch",
+    "roi": [
+      1020,
+      601,
+      125,
+      45
+    ],
+    "lower": [
+      [
+        195,
+        160,
+        60
+      ]
+    ],
+    "upper": [
+      [
+        255,
+        255,
+        255
+      ]
+    ],
+    "count": 160,
+    "method": 4,
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_Cast": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_CastText",
+      "Fishing_CastLit"
+    ],
+    "action": "Swipe",
+    "begin": [
+      1076,
+      574,
+      5,
+      5
+    ],
+    "end": [
+      1076,
+      326,
+      5,
+      5
+    ],
+    "duration": 300,
+    "next": [
+      "Fishing_Hook",
+      "Fishing_Fight",
+      "Fishing_UseBait",
+      "Fishing_CheckEmpty"
+    ],
+    "rate_limit": 35,
+    "post_delay": 500,
+    "timeout": 40000,
+    "pre_delay": 0
+  },
+  "Fishing_Hook": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/hook.png",
+    "roi": [
+      980,
+      552,
+      205,
+      123
+    ],
+    "threshold": 0.78,
+    "method": 5,
+    "action": "Click",
+    "next": [
+      "Fishing_Fight"
+    ],
+    "pre_delay": 720,
+    "post_delay": 0,
+    "rate_limit": 60,
+    "timeout": 10000,
+    "target": [
+      1078,
+      565,
+      3,
+      3
+    ]
+  },
+  "Fishing_Fight": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "fishing/gauge.png",
+      "fishing/gauge_edge.png"
+    ],
+    "roi": [
+      350,
+      35,
+      168,
+      69
+    ],
+    "threshold": [
+      0.79,
+      0.8
+    ],
+    "method": 5,
+    "action": "Custom",
+    "next": [
+      "Fishing_Combo",
+      "Fishing_Result"
+    ],
+    "post_delay": 0,
+    "rate_limit": 70,
+    "timeout": 18000,
+    "custom_action": "FishingControl",
+    "custom_action_param": {
+      "stage": "fight",
+      "hold_below": 0.48,
+      "hold_ms": 1180,
+      "stop_at": 0.93,
+      "resume_at": 0.87,
+      "tap_ms": 45,
+      "tap_batch": 5,
+      "swing_threshold": 0.57,
+      "swing_ms": 175,
+      "burst_ms": 300,
+      "limit_s": 145
+    },
+    "pre_delay": 0
+  },
+  "Fishing_DirectionPad": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/pad.png",
+    "roi": [
+      175,
+      378,
+      126,
+      125
+    ],
+    "threshold": 0.81,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_ElementPad": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/wind.png",
+    "roi": [
+      985,
+      378,
+      126,
+      125
+    ],
+    "threshold": 0.81,
+    "method": 5,
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  },
+  "Fishing_Combo": {
+    "recognition": "And",
+    "all_of": [
+      "Fishing_DirectionPad",
+      "Fishing_ElementPad"
+    ],
+    "action": "Custom",
+    "next": [
+      "Fishing_Result"
+    ],
+    "post_delay": 0,
+    "rate_limit": 100,
+    "timeout": 18000,
+    "custom_action": "FishingControl",
+    "custom_action_param": {
+      "stage": "combo",
+      "key_ms": 125
+    },
+    "pre_delay": 0
+  },
+  "Fishing_Result": {
+    "recognition": "TemplateMatch",
+    "template": "fishing/result.png",
+    "roi": [
+      770,
+      540,
+      290,
+      140
+    ],
+    "threshold": 0.78,
+    "method": 5,
+    "action": "Click",
+    "target": true,
+    "post_delay": 600,
+    "rate_limit": 100,
+    "timeout": 40000,
+    "next": [
+      "Fishing_UseBait",
+      "Fishing_CheckEmpty",
+      "Fishing_Cast",
+      "Fishing_Hook",
+      "Fishing_Fight",
+      "Fishing_Start"
+    ],
+    "pre_delay": 0
+  },
+  "Fishing_Done": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 150,
+    "rate_limit": 250,
+    "timeout": 12000
+  }
+}

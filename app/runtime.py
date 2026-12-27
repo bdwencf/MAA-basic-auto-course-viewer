@@ -7,6 +7,7 @@ import shutil
 import socket
 import subprocess
 import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -20,9 +21,11 @@ from maa.toolkit import Toolkit
 try:
     from app.ai_client import AIAnalyzeAction, AISettings
     from app.guard_actions import FindNextLesson
+    from app.fishing_actions import FishingControl, SAMPLES
 except ModuleNotFoundError:
     from ai_client import AIAnalyzeAction, AISettings
     from guard_actions import FindNextLesson
+    from fishing_actions import FishingControl, SAMPLES
 
 
 class RuntimeErrorMessage(RuntimeError):
@@ -168,16 +171,16 @@ class MaaRuntime:
 
         requested = (self.address or "").strip()
         if requested.lower() in {"", "auto", "automatic"} or requested in {"自动", "自动检测"}:
-            addresses = self.discover_mumu_addresses(self.adb_path)
+            addresses = self.discover_emulator_addresses(self.adb_path)
             self.detected_addresses = addresses
             if not addresses:
                 raise RuntimeErrorMessage(
-                    "未自动检测到 MuMu ADB 端口。请确认 MuMu 已启动；"
-                    "也可以点击“自动检测端口”后手动选择设备地址。"
+                    "未检测到 MuMu 或雷电设备。请启动模拟器，并开启 ADB 本地连接；"
+                    "也可以在设备地址框中手动填写地址。"
                 )
             if len(addresses) > 1:
                 raise RuntimeErrorMessage(
-                    "检测到多个 MuMu 实例：" + ", ".join(addresses) +
+                    "检测到多个模拟器实例：" + ", ".join(addresses) +
                     "。请点击“自动检测端口”，在设备地址下拉框中选择要控制的实例。"
                 )
             self.address = addresses[0]
@@ -191,7 +194,7 @@ class MaaRuntime:
         if device is None:
             detail = f"；ADB 返回：{self.last_adb_connect_result}" if self.last_adb_connect_result else ""
             raise RuntimeErrorMessage(
-                f"未找到设备 {self.address}。请确认 MuMu 实例已启动并开启 ADB{detail}"
+                f"未找到设备 {self.address}。请确认模拟器已启动并开启 ADB 本地连接{detail}"
             )
 
         controller = AdbController(
@@ -207,23 +210,67 @@ class MaaRuntime:
         self.controller = controller
 
     @staticmethod
-    def find_adb_path(requested: Path | None = None) -> Path:
+    def _emulator_install_dirs() -> list[Path]:
+        """Read installation locations without depending on a fixed drive letter."""
+        roots: list[Path] = []
+        if os.name == "nt":
+            import winreg
+
+            for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+                for view in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):
+                    try:
+                        key = winreg.OpenKey(hive, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
+                                             0, winreg.KEY_READ | view)
+                    except OSError:
+                        continue
+                    with key:
+                        for index in range(winreg.QueryInfoKey(key)[0]):
+                            try:
+                                with winreg.OpenKey(key, winreg.EnumKey(key, index)) as app:
+                                    name = str(winreg.QueryValueEx(app, "DisplayName")[0]).lower()
+                                    if not any(token in name for token in ("雷电", "ldplayer", "mumu")):
+                                        continue
+                                    for field in ("InstallLocation", "DisplayIcon"):
+                                        try:
+                                            value = str(winreg.QueryValueEx(app, field)[0]).strip()
+                                        except OSError:
+                                            continue
+                                        if not value:
+                                            continue
+                                        if field == "DisplayIcon":
+                                            value = value.rsplit(",", 1)[0].strip().strip('"')
+                                            roots.append(Path(os.path.expandvars(value)).parent)
+                                        else:
+                                            roots.append(Path(os.path.expandvars(value.strip('"'))))
+                            except OSError:
+                                continue
+        for drive in (Path("C:/"), Path("D:/"), Path("E:/"), Path("F:/")):
+            for name in ("LDPlayer", "LDPlayer9", "LDPlayer14", "leidian/LDPlayer9",
+                         "leidian/LDPlayer14", "leidian/LDPlayer4", "Changzhi/LDPlayer",
+                         "LDPlayer/LDPlayer9", "LDPlayer/LDPlayer14", "MuMuPlayer-12.0", "MuMuPlayer"):
+                roots.append(drive / name)
+        for env in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
+            if os.environ.get(env):
+                for name in ("LDPlayer", "LDPlayer9", "LDPlayer14", "MuMuPlayer-12.0", "MuMuPlayer"):
+                    roots.append(Path(os.environ[env]) / name)
+        return list(dict.fromkeys(roots))
+
+    @classmethod
+    def find_adb_path(cls, requested: Path | None = None) -> Path:
         """Resolve an ADB executable without requiring a hard-coded emulator path."""
         requested_text = str(requested or "").strip()
         candidates: list[Path] = []
         if requested_text and requested_text.lower() not in {"auto", "automatic"}:
-            candidates.append(Path(requested_text))
+            explicit = Path(requested_text).expanduser()
+            if not explicit.is_file():
+                raise RuntimeErrorMessage(f"指定的 adb.exe 不存在：{explicit}")
+            return explicit
         path_adb = shutil.which("adb")
         if path_adb:
             candidates.append(Path(path_adb))
-        for root in (Path("C:/"), Path("D:/"), Path("E:/")):
-            candidates.extend(
-                [
-                    root / "MuMuPlayer-12.0" / "shell" / "adb.exe",
-                    root / "MuMuPlayer" / "shell" / "adb.exe",
-                    root / "Program Files" / "MuMuPlayer-12.0" / "shell" / "adb.exe",
-                ]
-            )
+        for root in cls._emulator_install_dirs():
+            candidates.extend(root / relative for relative in
+                              ("adb.exe", "shell/adb.exe", "nx_device/12.0/shell/adb.exe", "platform-tools/adb.exe"))
         candidates.extend(
             [
                 Path(os.environ.get("LOCALAPPDATA", "")) / "Android/Sdk/platform-tools/adb.exe",
@@ -238,7 +285,7 @@ class MaaRuntime:
             seen.add(key)
             if candidate.is_file():
                 return candidate
-        raise RuntimeErrorMessage("找不到 adb.exe，请在设置中填写 MuMu 的 shell/adb.exe 路径")
+        raise RuntimeErrorMessage("找不到 adb.exe。请安装 MuMu 或雷电，或在 config/settings.json 的 adb_path 中填写 adb.exe 完整路径。")
 
     @staticmethod
     def _adb_device_states(adb_path: Path) -> dict[str, str]:
@@ -295,7 +342,7 @@ class MaaRuntime:
     @staticmethod
     def _mumu_config_ports(adb_path: Path) -> set[int]:
         """Read MuMu's per-instance ADB forwarding ports when available."""
-        roots = {
+        roots = set(MaaRuntime._emulator_install_dirs()) | {
             adb_path.parent.parent,
             Path("C:/MuMuPlayer-12.0"),
             Path("D:/MuMuPlayer-12.0"),
@@ -318,8 +365,8 @@ class MaaRuntime:
         return ports
 
     @classmethod
-    def discover_mumu_addresses(cls, adb_path: Path) -> list[str]:
-        """Find running MuMu instances without requiring a hard-coded ADB port."""
+    def discover_emulator_addresses(cls, adb_path: Path) -> list[str]:
+        """Find local MuMu/LDPlayer devices, using live ADB state as authority."""
         adb_path = Path(adb_path)
         if not adb_path.exists():
             raise RuntimeErrorMessage(f"找不到 adb：{adb_path}")
@@ -343,27 +390,21 @@ class MaaRuntime:
 
         configured_ports = cls._mumu_config_ports(adb_path)
         before = cls._adb_device_states(adb_path)
-        known_local: set[str] = set()
-        for address, state in before.items():
-            if state != "device" or not address.startswith("127.0.0.1:"):
-                continue
-            try:
-                port = int(address.rsplit(":", 1)[1])
-            except (ValueError, IndexError):
-                continue
-            if not configured_ports or port in configured_ports:
-                known_local.add(address)
-
         # First do a very cheap TCP scan, then invoke `adb connect` only for
         # ports that are actually listening. This avoids slow brute-force ADB calls.
-        candidates = sorted(set(cls._candidate_mumu_ports()) | configured_ports)
+        # LDPlayer TCP endpoints are 5555 + 2 * index. Registered serials such
+        # as emulator-5554 are already connected and must not use `adb connect`.
+        candidates = set(cls._candidate_mumu_ports()) | set(range(5555, 5683, 2)) | configured_ports
+        registered = {cls._local_tcp_alias(address) for address, state in before.items()
+                      if state == "device"}
+        candidates = sorted(port for port in candidates if f"127.0.0.1:{port}" not in registered)
         open_ports: list[int] = []
-        with ThreadPoolExecutor(max_workers=32, thread_name_prefix="mumu-port-scan") as pool:
+        with ThreadPoolExecutor(max_workers=32, thread_name_prefix="emulator-port-scan") as pool:
             for port, is_open in zip(candidates, pool.map(cls._port_is_open, candidates)):
                 if is_open:
                     open_ports.append(port)
 
-        connect_ports = sorted(set(open_ports) | configured_ports)
+        connect_ports = sorted(set(open_ports))
         for port in connect_ports:
             address = f"127.0.0.1:{port}"
             try:
@@ -381,19 +422,67 @@ class MaaRuntime:
                 continue
 
         after = cls._adb_device_states(adb_path)
-        discovered: set[str] = set(known_local)
-        allowed = {f"127.0.0.1:{port}" for port in connect_ports}
-        for address, state in after.items():
-            if state == "device" and address in allowed:
-                discovered.add(address)
+        # Final state excludes devices that went offline while scanning. Prefer
+        # the registered serial over its loopback alias to avoid duplicate rows.
+        discovered: dict[str, str] = {}
+        for address, state in sorted(after.items(), key=lambda pair: not pair[0].startswith("emulator-")):
+            alias = cls._local_tcp_alias(address)
+            if state == "device" and alias:
+                discovered.setdefault(alias, address)
 
         def port_key(address: str) -> tuple[int, str]:
             try:
-                return (int(address.rsplit(":", 1)[1]), address)
+                return (int(cls._local_tcp_alias(address).rsplit(":", 1)[1]), address)
             except (ValueError, IndexError):
                 return (999999, address)
 
-        return sorted(discovered, key=port_key)
+        ordered = sorted(discovered.values(), key=lambda address: (
+            0 if address.startswith("emulator-") else
+            1 if int(cls._local_tcp_alias(address).rsplit(":", 1)[1]) in configured_ports else 2,
+            port_key(address),
+        ))
+        unique: list[str] = []
+        boots: set[str] = set()
+        # Some emulators forward several host ports to the same guest. A boot
+        # UUID identifies that running guest without relying on cloned serials.
+        with ThreadPoolExecutor(max_workers=8, thread_name_prefix="emulator-identity") as pool:
+            for address, boot in zip(ordered, pool.map(lambda item: cls._device_boot_id(adb_path, item), ordered)):
+                if boot and boot in boots:
+                    continue
+                if boot:
+                    boots.add(boot)
+                unique.append(address)
+        return sorted(unique, key=port_key)
+
+    @staticmethod
+    def _device_boot_id(adb_path: Path, address: str) -> str | None:
+        try:
+            result = subprocess.run(
+                [str(adb_path), "-s", address, "shell", "cat", "/proc/sys/kernel/random/boot_id"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=2.5, check=False, startupinfo=_hidden_startupinfo(),
+            )
+            if result.returncode == 0 and isinstance(result.stdout, str):
+                return str(uuid.UUID(result.stdout.strip()))
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            pass
+        return None
+
+    @staticmethod
+    def _local_tcp_alias(address: str) -> str | None:
+        if address.startswith("emulator-"):
+            number = address.removeprefix("emulator-")
+            if number.isdecimal() and 1 <= int(number) < 65535:
+                return f"127.0.0.1:{int(number) + 1}"
+        host, separator, port = address.rpartition(":")
+        if separator and host in {"127.0.0.1", "localhost", "[::1]"} and port.isdecimal() and 1 <= int(port) <= 65535:
+            return f"127.0.0.1:{int(port)}"
+        return None
+
+    @classmethod
+    def discover_mumu_addresses(cls, adb_path: Path) -> list[str]:
+        """Compatibility alias for integrations using the old method name."""
+        return cls.discover_emulator_addresses(adb_path)
 
     def validate_resource(self, entry: str) -> dict[str, Any]:
         """Validate the external resource bundle before MaaFramework loads/runs it."""
@@ -489,12 +578,20 @@ class MaaRuntime:
                     )
                 referenced_images.add(image_path)
 
+        fishing = any(n.get("custom_action") == "FishingControl" for n in nodes.values())
+        if fishing:
+            for name in SAMPLES:
+                image_path = image_root / "fishing" / (name + ".png")
+                if not image_path.is_file():
+                    raise RuntimeErrorMessage(f"缺少钓鱼模板 {image_path}")
+                referenced_images.add(image_path)
         for image_path in sorted(referenced_images):
             hashes[image_path.relative_to(self.resource_dir).as_posix()] = _sha256(image_path)
 
         return {
             "entry": entry,
             "node_count": len(nodes),
+            "fishing_control": fishing,
             "pipeline_files": [p.relative_to(self.resource_dir).as_posix() for p in pipeline_files],
             "hashes": hashes,
         }
@@ -511,6 +608,10 @@ class MaaRuntime:
         if not resource.register_custom_action("FindNextLesson", FindNextLesson()):
             raise RuntimeErrorMessage("课程列表翻页动作注册失败")
 
+        if snapshot["fishing_control"]:
+            action = FishingControl(self.resource_dir / "image" / "fishing")
+            if not resource.register_custom_action("FishingControl", action):
+                raise RuntimeErrorMessage("钓鱼控制动作注册失败")
         self.resource = resource
         self.tasker = None
         if self.controller is not None:
@@ -599,6 +700,11 @@ class MaaRuntime:
         self.loaded_resource_hashes = None
 
     def _ensure_adb_connection(self) -> None:
+        if self._adb_device_states(self.adb_path).get(self.address) == "device":
+            self.last_adb_connect_result = f"设备已连接：{self.address}"
+            return
+        if self.address.startswith("emulator-"):
+            raise RuntimeErrorMessage(f"设备 {self.address} 未在线。请启动对应模拟器并开启 ADB 本地连接后重新扫描。")
         result = subprocess.run(
             [str(self.adb_path), "connect", self.address],
             capture_output=True,
@@ -625,5 +731,10 @@ class MaaRuntime:
         devices = Toolkit.find_adb_devices(self.adb_path)
         for device in devices:
             if device.address == self.address:
+                return device
+        alias = self._local_tcp_alias(self.address)
+        for device in devices:
+            if alias and self._local_tcp_alias(device.address) == alias:
+                self.address = device.address
                 return device
         return None

@@ -1,9 +1,9 @@
 [
   {
-    "id": "popup_guard",
-    "label": "弹窗守卫",
-    "entry": "弹窗守卫",
+    "id": "fishing_prepare",
+    "label": "三国杀钓鱼",
+    "entry": "Fishing_Prepare",
     "enabled": true,
-    "description": "关闭提醒、打开知到和军事理论、跳过启动页；课程播放完成后查找下一节，连续翻页找不到则结束"
+    "description": "连续钓鱼，结算后再钓一次，自动换用最上方可用鱼饵，直到鱼饵耗尽。"
   }
 ]

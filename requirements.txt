@@ -1,0 +1,5 @@
+MaaFw==5.13.1
+MaaAgentBinary==1.0.1
+numpy==2.4.4
+Pillow==12.2.0
+PyInstaller==6.22.3

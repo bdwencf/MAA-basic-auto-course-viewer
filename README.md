@@ -1,55 +1,38 @@
-# MaaAutomationBlank
+# MAA-custom
 
-这是一个独立的 MaaFramework 应用层模板。它只读取 MuMu 和 MAA 参考目录，不会修改它们。
+基于 MaaFramework 的 Windows 桌面工具。支持扫描 MuMu 和雷电的 ADB 设备，可更换任务资源包。MuMu 已实测，雷电尚未实机验证。
 
-## 运行
+## 下载与运行
 
-1. 启动 MuMu 的目标实例，并确认 `config/settings.json` 中的 `address` 与实例一致。
-2. 运行 `MaaAutomation.exe`。
-3. 点击“连接模拟器”确认可以看到设备。
-4. 点击“截图”查看画面，截图会保存到 `captures/latest.png`。
-5. 把自己的 Pipeline 节点写入 `resource/pipeline/`，把模板图片放到 `resource/image/`，然后填写任务入口并点击“加载资源”“执行任务”。
+从 [Releases](https://github.com/bdwencf/MAA-basic-auto-course-viewer/releases) 下载文件。
 
-当前 JSON 和图片是空模板，不包含任何目标软件流程。
+| 文件 | 用途 |
+| --- | --- |
+| `v0.4.zip` | Windows 完整程序，默认使用连续钓鱼任务 |
+| `v0.4-course.zip` | 知到军事理论刷课资源 |
+| `v0.4-fishing.zip` | 三国杀连续钓鱼资源，可用于恢复默认任务 |
 
-## 资源目录
+1. 完整解压主程序，保留同目录的 `config` 和 `resource`，双击 `maa牛逼.exe`。
+2. 启动模拟器，点击“重新扫描”。多台设备在线时选择目标地址再连接。
+3. 加载资源，勾选任务并执行。连接问题见 [使用说明](使用说明.txt)。
 
-```text
-resource/
-├── default_pipeline.json
-├── image/                  # 你放置 PNG 模板图片的位置
-└── pipeline/
-    └── main.json           # 你填写节点和 next/on_error 的位置
+**切换任务**时先退出程序。备份原有的 `resource` 和 `config/tasks.json`，用资源包里的同名目录和文件替换它们。保留自己的 `config/settings.json`。两个独立资源包都需要 v0.4 主程序。
+
+## 任务
+
+- **连续钓鱼**从钓鱼主界面开始，自动领饵、选点、抛竿、提竿、控张力、摆竿、爆发及终结一击。结算后再钓一次，缺饵时选最上方的“使用”，确认无可用鱼饵后结束。建议用 16∶9 横屏。四键、五键有实图验证，六键和七键使用模拟画面验证。
+- **弹窗守卫**打开知到和军事理论课程，处理常见提醒，播放完成后查找下一节。验证码和答题需要手动处理。
+
+## 从源码构建
+
+在 Windows 上使用带 Tkinter 的 Python 3.13。进入仓库根目录并执行以下命令。
+
+```powershell
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python build_windows.py
 ```
 
-模板图片路径要相对于 `resource/image/`，例如：
+输出位于 `dist/MAA-custom`。首次构建会复制默认配置和钓鱼资源，再次构建会保留已有配置和资源。可用 `python -m app.main` 从源码启动。
 
-```json
-{
-  "Start": {
-    "recognition": "TemplateMatch",
-    "template": "buttons/start.png",
-    "action": "Click",
-    "next": ["Next"]
-  }
-}
-```
-
-建议先用仓库中的 `tools/ImageCropper` 从模拟器截图裁剪小区域，再把图片放入资源目录。OCR 需要另行准备 `resource/model/ocr/` 模型文件；本模板不会复制 MAA 的游戏资源。
-
-## 配置
-
-只需要修改 `config/settings.json`：
-
-- `adb_path`：MuMu 自带的 `shell/adb.exe` 路径。
-- `address`：MuMu 实例 ADB 地址。当前机器已验证实例 #1 为 `127.0.0.1:16416`。
-- `resource`：资源包目录。
-- `entry`：Pipeline 的入口节点名称。
-
-程序还提供 `--probe` 参数，用于只连接并截图一次：
-
-```text
-MaaAutomation.exe --probe
-```
-
-结果保存为 `captures/probe.png`。
+钓鱼任务位于 `resource/pipeline/fishing.json`，控制逻辑位于 `app/fishing_actions.py`。运行 `python scripts/build_fishing.py` 会用已提交的模板重新生成钓鱼任务文件，覆盖手动修改。刷课任务保存在 `packs/course`，使用 `app/guard_actions.py`。
